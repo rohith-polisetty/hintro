@@ -1,0 +1,401 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Smart Airport Ride Pooling Backend",
+    "description": "Concurrency-safe airport ride pooling backend with smart matching and dynamic pricing.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/requests": {
+      "post": {
+        "tags": [
+          "ride-pooling"
+        ],
+        "summary": "Create Request",
+        "operationId": "create_request_api_v1_requests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRideRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RideRequestResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/requests/{request_id}/cancel": {
+      "post": {
+        "tags": [
+          "ride-pooling"
+        ],
+        "summary": "Cancel Request",
+        "operationId": "cancel_request_api_v1_requests__request_id__cancel_post",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelRequestResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pools": {
+      "get": {
+        "tags": [
+          "ride-pooling"
+        ],
+        "summary": "List Pools",
+        "operationId": "list_pools_api_v1_pools_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PoolsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CancelRequestResponse": {
+        "properties": {
+          "request_id": {
+            "type": "integer",
+            "title": "Request Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestStatusSchema"
+          },
+          "pool_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pool Id"
+          },
+          "canceled_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Canceled At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "status",
+          "pool_id",
+          "canceled_at"
+        ],
+        "title": "CancelRequestResponse"
+      },
+      "CreateRideRequest": {
+        "properties": {
+          "passenger_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Passenger Name"
+          },
+          "airport_code": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 3,
+            "title": "Airport Code"
+          },
+          "airport_lat": {
+            "type": "number",
+            "title": "Airport Lat"
+          },
+          "airport_lon": {
+            "type": "number",
+            "title": "Airport Lon"
+          },
+          "destination_lat": {
+            "type": "number",
+            "title": "Destination Lat"
+          },
+          "destination_lon": {
+            "type": "number",
+            "title": "Destination Lon"
+          },
+          "seats_needed": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Seats Needed"
+          },
+          "luggage_units": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Luggage Units"
+          },
+          "detour_tolerance_pct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Detour Tolerance Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "passenger_name",
+          "airport_code",
+          "airport_lat",
+          "airport_lon",
+          "destination_lat",
+          "destination_lon",
+          "seats_needed",
+          "luggage_units",
+          "detour_tolerance_pct"
+        ],
+        "title": "CreateRideRequest"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "PoolSummary": {
+        "properties": {
+          "pool_id": {
+            "type": "integer",
+            "title": "Pool Id"
+          },
+          "airport_code": {
+            "type": "string",
+            "title": "Airport Code"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "seats_used": {
+            "type": "integer",
+            "title": "Seats Used"
+          },
+          "seats_capacity": {
+            "type": "integer",
+            "title": "Seats Capacity"
+          },
+          "luggage_used": {
+            "type": "integer",
+            "title": "Luggage Used"
+          },
+          "luggage_capacity": {
+            "type": "integer",
+            "title": "Luggage Capacity"
+          },
+          "route_distance_km": {
+            "type": "number",
+            "title": "Route Distance Km"
+          },
+          "active_requests": {
+            "type": "integer",
+            "title": "Active Requests"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pool_id",
+          "airport_code",
+          "status",
+          "seats_used",
+          "seats_capacity",
+          "luggage_used",
+          "luggage_capacity",
+          "route_distance_km",
+          "active_requests"
+        ],
+        "title": "PoolSummary"
+      },
+      "PoolsResponse": {
+        "properties": {
+          "pools": {
+            "items": {
+              "$ref": "#/components/schemas/PoolSummary"
+            },
+            "type": "array",
+            "title": "Pools"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pools"
+        ],
+        "title": "PoolsResponse"
+      },
+      "RequestStatusSchema": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "ASSIGNED",
+          "CANCELED"
+        ],
+        "title": "RequestStatusSchema"
+      },
+      "RideRequestResponse": {
+        "properties": {
+          "request_id": {
+            "type": "integer",
+            "title": "Request Id"
+          },
+          "pool_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pool Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestStatusSchema"
+          },
+          "assigned_fare": {
+            "type": "number",
+            "title": "Assigned Fare"
+          },
+          "stop_order": {
+            "type": "integer",
+            "title": "Stop Order"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "pool_id",
+          "status",
+          "assigned_fare",
+          "stop_order"
+        ],
+        "title": "RideRequestResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
